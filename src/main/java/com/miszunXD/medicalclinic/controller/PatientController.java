@@ -1,14 +1,11 @@
 package com.miszunXD.medicalclinic.controller;
 
-import com.miszunXD.medicalclinic.dto.CreatePatientCommand;
-import com.miszunXD.medicalclinic.dto.PageDto;
-import com.miszunXD.medicalclinic.dto.PatientDto;
-import com.miszunXD.medicalclinic.dto.UpdatePatientCommand;
+import com.miszunXD.medicalclinic.dto.*;
 import com.miszunXD.medicalclinic.service.PatientService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +18,7 @@ public class PatientController {
     private final PatientService patientService;
 
     @GetMapping
-    public PageDto<PatientDto> getPatients(Pageable pageable) {
+    public PageDto<PatientDto> getPatients(@PageableDefault(size = 10, sort = "id") Pageable pageable) {
         log.info("REQUEST GET /patients");
         PageDto<PatientDto> response = patientService.getPatients(pageable);
         log.info("RESPONSE GET /patients | 200 | page count={}", response.content().size());
@@ -33,6 +30,14 @@ public class PatientController {
         log.info("REQUEST GET /patients/{}", email);
         PatientDto response = patientService.getPatientByEmail(email);
         log.info("RESPONSE GET /patients/{} | 200", email);
+        return response;
+    }
+
+    @GetMapping("/search")
+    public PageDto<PatientDto> searchPatients(PatientSearchCriteria criteria, Pageable pageable) {
+        log.info("REQUEST GET /patients/search, criteria: {}", criteria);
+        PageDto<PatientDto> response = patientService.searchPatients(criteria, pageable);
+        log.info("RESPONSE GET /patients/search | 200 | count={}", response.content().size());
         return response;
     }
 

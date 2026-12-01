@@ -1,19 +1,18 @@
 package com.miszunXD.medicalclinic.service;
 
-import com.miszunXD.medicalclinic.dto.CreatePatientCommand;
-import com.miszunXD.medicalclinic.dto.PageDto;
-import com.miszunXD.medicalclinic.dto.PatientDto;
-import com.miszunXD.medicalclinic.dto.UpdatePatientCommand;
+import com.miszunXD.medicalclinic.dto.*;
 import com.miszunXD.medicalclinic.exception.*;
 import com.miszunXD.medicalclinic.mapper.PatientMapper;
 import com.miszunXD.medicalclinic.model.Patient;
 import com.miszunXD.medicalclinic.model.User;
 import com.miszunXD.medicalclinic.repository.PatientRepository;
 import com.miszunXD.medicalclinic.repository.UserRepository;
+import com.miszunXD.medicalclinic.specification.PatientSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +43,16 @@ public class PatientService {
         log.info("Found patient by email, idCardNo: {}", result.idCardNo());
         return result;
     }
+
+    @Transactional(readOnly = true)
+    public PageDto<PatientDto> searchPatients(PatientSearchCriteria criteria, Pageable pageable) {
+        log.info("Search patients, criteria: {}, page: {}", criteria, pageable);
+        Specification<Patient> specification = PatientSpecification.fromCriteria(criteria);
+        Page<PatientDto> result = patientRepository.findAll(specification, pageable)
+                .map(patientMapper::toDto);
+        log.info("Found {} patients matching criteria", result.getTotalElements());
+        return PageDto.from(result);
+    };
 
     @Transactional
     public PatientDto addPatient(CreatePatientCommand command) {

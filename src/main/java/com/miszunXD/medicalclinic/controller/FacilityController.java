@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class FacilityController {
     private final FacilityService facilityService;
 
     @GetMapping
-    public PageDto<FacilityDto> getFacilities(Pageable pageable) {
+    public PageDto<FacilityDto> getFacilities(@PageableDefault(size = 10, sort = "id") Pageable pageable) {
         log.info("REQUEST GET /facilities");
         PageDto<FacilityDto> response = facilityService.getFacilities(pageable);
         log.info("RESPONSE GET /facilities | 200 |  count={}", response.content().size());

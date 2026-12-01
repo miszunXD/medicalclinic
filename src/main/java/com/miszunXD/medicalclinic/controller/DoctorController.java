@@ -6,8 +6,8 @@ import com.miszunXD.medicalclinic.dto.PageDto;
 import com.miszunXD.medicalclinic.service.DoctorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +20,7 @@ public class DoctorController {
     private final DoctorService doctorService;
 
     @GetMapping
-    public PageDto<DoctorDto> getDoctors(Pageable pageable) {
+    public PageDto<DoctorDto> getDoctors(@PageableDefault(size = 10, sort = "id")Pageable pageable) {
         log.info("REQUEST GET /doctors");
         PageDto<DoctorDto> response = doctorService.getDoctors(pageable);
         log.info("RESPONSE GET /doctors | 200 |  count={}", response.content().size());
