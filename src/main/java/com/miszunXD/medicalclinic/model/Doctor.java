@@ -31,11 +31,11 @@ public class Doctor {
     @Column(nullable = false)
     private String specialty;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "doctor_facilities",
             joinColumns = @JoinColumn(name = "doctor_id"),

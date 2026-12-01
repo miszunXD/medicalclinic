@@ -2,13 +2,14 @@ package com.miszunXD.medicalclinic.controller;
 
 import com.miszunXD.medicalclinic.dto.CreateDoctorCommand;
 import com.miszunXD.medicalclinic.dto.DoctorDto;
+import com.miszunXD.medicalclinic.dto.PageDto;
 import com.miszunXD.medicalclinic.service.DoctorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -19,10 +20,10 @@ public class DoctorController {
     private final DoctorService doctorService;
 
     @GetMapping
-    public List<DoctorDto> getDoctors() {
+    public PageDto<DoctorDto> getDoctors(@PageableDefault(size = 10, sort = "id")Pageable pageable) {
         log.info("REQUEST GET /doctors");
-        List<DoctorDto> response = doctorService.getDoctors();
-        log.info("RESPONSE GET /doctors | 200 | count={}", response.size());
+        PageDto<DoctorDto> response = doctorService.getDoctors(pageable);
+        log.info("RESPONSE GET /doctors | 200 |  count={}", response.content().size());
         return response;
     }
 

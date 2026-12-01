@@ -1,16 +1,13 @@
 package com.miszunXD.medicalclinic.controller;
 
-import com.miszunXD.medicalclinic.dto.CreateUserCommand;
-import com.miszunXD.medicalclinic.dto.UpdateUserCommand;
-import com.miszunXD.medicalclinic.dto.UserDto;
-import com.miszunXD.medicalclinic.dto.ChangePasswordCommand;
+import com.miszunXD.medicalclinic.dto.*;
 import com.miszunXD.medicalclinic.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Slf4j
 @RestController
@@ -21,10 +18,10 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public List<UserDto> getUsers() {
+    public PageDto<UserDto> getUsers(@PageableDefault(size = 10, sort = "id")Pageable pageable) {
         log.info("REQUEST GET /users");
-        List<UserDto> response = userService.getUsers();
-        log.info("RESPONSE GET /users | 200 | count={}", response.size());
+        PageDto<UserDto> response = userService.getUsers(pageable);
+        log.info("RESPONSE GET /users | 200 | count={}", response.content().size());
         return response;
     }
 

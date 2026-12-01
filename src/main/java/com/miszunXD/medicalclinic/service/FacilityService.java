@@ -2,6 +2,7 @@ package com.miszunXD.medicalclinic.service;
 
 import com.miszunXD.medicalclinic.dto.CreateFacilityCommand;
 import com.miszunXD.medicalclinic.dto.FacilityDto;
+import com.miszunXD.medicalclinic.dto.PageDto;
 import com.miszunXD.medicalclinic.exception.FacilityAlreadyExistsException;
 import com.miszunXD.medicalclinic.exception.FacilityNotFoundException;
 import com.miszunXD.medicalclinic.mapper.FacilityMapper;
@@ -9,10 +10,10 @@ import com.miszunXD.medicalclinic.model.Facility;
 import com.miszunXD.medicalclinic.repository.FacilityRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -22,11 +23,13 @@ public class FacilityService {
     private final FacilityRepository facilityRepository;
 
     @Transactional(readOnly = true)
-    public List<FacilityDto> getFacilities() {
-        log.info("Start process opf getting facilities");
-        List<FacilityDto> result = facilityMapper.toDtos(facilityRepository.findAll());
-        log.info("List of {} facilities", result.size());
-        return result;
+    public PageDto<FacilityDto> getFacilities(Pageable pageable) {
+        log.info("Start process of getting facilities");
+        Page<FacilityDto> result = facilityRepository.findAll(pageable)
+                        .map(facilityMapper::toDto);
+        log.info("Found {} facilities on page {} of {}", result.getNumberOfElements(), result.getNumber(),
+                result.getTotalPages());
+        return PageDto.from(result);
     }
 
     @Transactional

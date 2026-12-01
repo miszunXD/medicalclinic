@@ -2,6 +2,7 @@ package com.miszunXD.medicalclinic.service;
 
 import com.miszunXD.medicalclinic.dto.CreateDoctorCommand;
 import com.miszunXD.medicalclinic.dto.DoctorDto;
+import com.miszunXD.medicalclinic.dto.PageDto;
 import com.miszunXD.medicalclinic.exception.*;
 import com.miszunXD.medicalclinic.mapper.DoctorMapper;
 import com.miszunXD.medicalclinic.model.Doctor;
@@ -12,10 +13,10 @@ import com.miszunXD.medicalclinic.repository.FacilityRepository;
 import com.miszunXD.medicalclinic.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -27,11 +28,13 @@ public class DoctorService {
     private final FacilityRepository facilityRepository;
 
     @Transactional(readOnly = true)
-    public List<DoctorDto> getDoctors() {
-        log.info("Getting List/doctors");
-        List<DoctorDto> result = doctorMapper.toDtos(doctorRepository.findAll());
-        log.info("List of {} doctors", result.size());
-        return result;
+    public PageDto<DoctorDto> getDoctors(Pageable pageable) {
+        log.info("Getting Page/doctors");
+        Page<DoctorDto> result = doctorRepository.findAll(pageable)
+                        .map(doctorMapper::toDto);
+        log.info("Found {} doctors on page {} of {}", result.getNumberOfElements(), result.getNumber(),
+                result.getTotalPages());
+        return PageDto.from(result);
     }
 
     @Transactional(readOnly = true)
