@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-doctors-table
+      author: Filip
+      changes:
+        - createTable:
+            tableName: doctors
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: specialty
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    unique: true
+
+  - changeSet:
+      id: 004-add-fk-doctors-users
+      author: Filip
+      changes:
+        - addForeignKeyConstraint:
+            constraintName: fk_doctors_users
+            baseTableName: doctors
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id

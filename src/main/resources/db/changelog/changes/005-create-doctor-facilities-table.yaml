@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-doctor-facilities-table
+      author: Filip
+      changes:
+        - createTable:
+            tableName: doctor_facilities
+            columns:
+              - column:
+                  name: doctor_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: facility_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 005-add-PK-doctors-facilities-table
+      author: Filip
+      changes:
+        - addPrimaryKey:
+            tableName: doctor_facilities
+            columnNames: doctor_id, facility_id
+            constraintName: pk_doctors_facilities
+
+  - changeSet:
+      id: 005-add-fk-doctor-facilities-doctors
+      author: Filip
+      changes:
+        - addForeignKeyConstraint:
+            constraintName: fk_doctor_facilities_doctors
+            baseTableName: doctor_facilities
+            baseColumnNames: doctor_id
+            referencedTableName: doctors
+            referencedColumnNames: id
+
+  - changeSet:
+      id: 005-add-fk-doctor-facilities-facilities
+      author: Filip
+      changes:
+        - addForeignKeyConstraint:
+            constraintName: fk_doctor_facilities_facilities
+            baseTableName: doctor_facilities
+            baseColumnNames: facility_id
+            referencedTableName: facilities
+            referencedColumnNames: id
